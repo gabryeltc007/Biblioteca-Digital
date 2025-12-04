@@ -1,0 +1,8 @@
+[cite_start]
+body { 
+    background-color: #fffbeb; 
+}
+
+.font-serif { 
+    font-family: 'Georgia', serif; 
+}

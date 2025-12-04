@@ -1,0 +1,293 @@
+[cite_start]// Acesso aos Hooks do React globalmente [cite: 4]
+const { useState, useEffect, useMemo } = React;
+
+// --- ÍCONES SVG ---
+const Icons = {
+    Search: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="11" cy="11" r="8"/><path d="m21 21-4.3-4.3"/></svg>,
+    Database: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><ellipse cx="12" cy="5" rx="9" ry="3"/><path d="M21 12c0 1.66-4 3-9 3s-9-1.34-9-3"/><path d="M3 5v14c0 1.66 4 3 9 3s9-1.34 9-3V5"/></svg>,
+    Hash: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><line x1="4" x2="20" y1="9" y2="9"/><line x1="4" x2="20" y1="15" y2="15"/><line x1="10" x2="8" y1="3" y2="21"/><line x1="16" x2="14" y1="3" y2="21"/></svg>,
+    BarChart3: () => <svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>,
+    Clock: () => <svg xmlns="http://www.w3.org/2000/svg" width="24" height="24" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>,
+    ArrowRight: () => <svg xmlns="http://www.w3.org/2000/svg" width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>,
+    Library: () => <svg xmlns="http://www.w3.org/2000/svg" width="40" height="40" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="m16 6 4 14"/><path d="M12 6v14"/><path d="M8 8v12"/><path d="M4 4v16"/></svg>,
+    ListFilter: () => <svg xmlns="http://www.w3.org/2000/svg" width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"><path d="M3 6h18"/><path d="M7 12h10"/><path d="M10 18h4"/></svg>
+};
+
+// --- DADOS E LÓGICA ---
+const TITULO_INICIOS = ["A Jornada", "O Segredo", "Memórias", "Crônicas", "O Código", "A Arte", "Fundamentos", "Sussurros", "O Legado", "Além", "Caminhos", "Destinos", "Ecos", "Fragmentos", "Guardiões", "Horizontes", "Império", "Jardins", "Labirinto", "Mitos", "Noites", "Oculto", "Ponte", "Reino", "Sombras", "Terra", "Universo", "Ventos", "Xadrez", "Zênite"];
+const TITULO_FINAIS = ["do Tempo", "da Eternidade", "Perdido", "Sombrio", "de Ouro", "da Vida", "dos Deuses", "do Amanhã", "Silencioso", "Vermelho", "Azul", "Místico", "Antigo", "Moderno", "das Estrelas", "do Mar", "da Floresta", "da Mente", "do Caos", "da Ordem"];
+const AUTORES_NOME = ["Carlos", "Ana", "Miguel", "Sofia", "João", "Maria", "Pedro", "Luiza", "Gabriel", "Beatriz", "Lucas", "Laura", "Mateus", "Julia", "Arthur", "Alice", "Davi", "Manuela", "Heitor", "Valentina"];
+const AUTORES_SOBRENOME = ["Silva", "Santos", "Oliveira", "Souza", "Rodrigues", "Ferreira", "Alves", "Pereira", "Lima", "Gomes", "Costa", "Ribeiro", "Martins", "Carvalho", "Almeida", "Lopes", "Soares", "Fernandes", "Vieira", "Barbosa"];
+const CATEGORIAS = ["Ficção", "História", "Ciência", "Filosofia", "Tecnologia", "Arte", "Biografia", "Fantasia", "Mistério", "Romance"];
+
+const gerarLivros = (qtd) => {
+    const livros = [];
+    const letras = "ABCDEFGHIJKLMNOPQRSTUVWXYZ";
+    
+    for (let i = 0; i < letras.length; i++) {
+        livros.push({
+            id: i,
+            titulo: `${letras[i]} - O Início`,
+            autor: "Autor Sistema",
+            isbn: `978-0-${Math.floor(100000000 + Math.random() * 900000000)}`,
+            ano: 2000 + i,
+            categoria: "Sistema"
+        });
+    }
+
+    for (let i = letras.length; i < qtd; i++) {
+        const tInicio = TITULO_INICIOS[Math.floor(Math.random() * TITULO_INICIOS.length)];
+        const tFinal = TITULO_FINAIS[Math.floor(Math.random() * TITULO_FINAIS.length)];
+        
+        livros.push({
+            id: i,
+            titulo: `${tInicio} ${tFinal}`,
+            autor: `${AUTORES_NOME[Math.floor(Math.random() * AUTORES_NOME.length)]} ${AUTORES_SOBRENOME[Math.floor(Math.random() * AUTORES_SOBRENOME.length)]}`,
+            isbn: `978-${Math.floor(Math.random() * 9)}-${Math.floor(100000 + Math.random() * 900000)}-${Math.floor(10 + Math.random() * 90)}`,
+            ano: 1950 + Math.floor(Math.random() * 74),
+            categoria: CATEGORIAS[Math.floor(Math.random() * CATEGORIAS.length)]
+        });
+    }
+    return livros;
+};
+
+const StatCard = ({ icon: Icon, title, time, complexity, color, result }) => (
+    <div className={`p-4 rounded-lg border-l-4 shadow-sm bg-white ${color}`}>
+        <div className="flex items-center justify-between mb-2">
+            <div className="flex items-center gap-2">
+                <Icon />
+                <h3 className="font-serif font-bold text-lg text-gray-800">{title}</h3>
+            </div>
+            <span className="text-xs font-mono bg-gray-100 px-2 py-1 rounded border border-gray-200">{complexity}</span>
+        </div>
+        <div className="space-y-1">
+            <div className="flex justify-between items-end">
+                <span className="text-sm text-gray-500">Tempo de Execução:</span>
+                <span className={`text-xl font-bold ${time < 0.05 ? 'text-green-600' : 'text-amber-700'}`}>
+                    {time !== null ? `${time.toFixed(4)} ms` : '--'}
+                </span>
+            </div>
+            <div className="text-xs text-gray-400 border-t pt-1 mt-1 truncate">
+                {result ? `Encontrado: ID #${result.id}` : 'Aguardando busca...'}
+            </div>
+        </div>
+    </div>
+);
+
+function App() {
+    const [dados, setDados] = useState([]);
+    const [termoBusca, setTermoBusca] = useState("");
+    const [resultados, setResultados] = useState({ seq: null, idx: null, map: null });
+    const [tempos, setTempos] = useState({ seq: null, idx: null, map: null });
+    const [paginaAtual, setPaginaAtual] = useState(1);
+    const [filtroTabela, setFiltroTabela] = useState("");
+    const [ordenacao, setOrdenacao] = useState("titulo");
+    
+    const [indiceOrdenado, setIndiceOrdenado] = useState([]);
+    const [mapaHash, setMapaHash] = useState(new Map());
+
+    const ITENS_POR_PAGINA = 20;
+
+    useEffect(() => {
+        const livros = gerarLivros(5000);
+        setDados(livros);
+        const ordenado = [...livros].sort((a, b) => a.titulo.localeCompare(b.titulo));
+        setIndiceOrdenado(ordenado);
+        const mapa = new Map();
+        livros.forEach(livro => {
+            mapa.set(livro.titulo.toLowerCase(), livro);
+        });
+        setMapaHash(mapa);
+    }, []);
+
+    const buscaSequencial = (termo) => {
+        const inicio = performance.now();
+        const termoNormalizado = termo.toLowerCase();
+        const resultado = dados.find(livro => livro.titulo.toLowerCase() === termoNormalizado);
+        const fim = performance.now();
+        return { resultado, tempo: fim - inicio };
+    };
+
+    const buscaIndexada = (termo) => {
+        const inicio = performance.now();
+        const termoNormalizado = termo.toLowerCase();
+        let resultado = null;
+        let esquerda = 0;
+        let direita = indiceOrdenado.length - 1;
+        while (esquerda <= direita) {
+            const meio = Math.floor((esquerda + direita) / 2);
+            const tituloMeio = indiceOrdenado[meio].titulo.toLowerCase();
+
+            if (tituloMeio === termoNormalizado) {
+                resultado = indiceOrdenado[meio];
+                break;
+            } else if (tituloMeio < termoNormalizado) {
+                esquerda = meio + 1;
+            } else {
+                direita = meio - 1;
+            }
+        }
+        const fim = performance.now();
+        return { resultado, tempo: fim - inicio };
+    };
+
+    const buscaHashMap = (termo) => {
+        const inicio = performance.now();
+        const resultado = mapaHash.get(termo.toLowerCase());
+        const fim = performance.now();
+        return { resultado, tempo: fim - inicio };
+    };
+
+    const executarBuscas = (e) => {
+        e.preventDefault();
+        if (!termoBusca) return;
+        
+        const resSeq = buscaSequencial(termoBusca);
+        const resIdx = buscaIndexada(termoBusca);
+        const resMap = buscaHashMap(termoBusca);
+        setResultados({ seq: resSeq.resultado, idx: resIdx.resultado, map: resMap.resultado });
+        setTempos({ seq: resSeq.tempo, idx: resIdx.tempo, map: resMap.tempo });
+    };
+
+    const dadosFiltrados = useMemo(() => {
+        let lista = [...dados];
+        if (filtroTabela) {
+            const f = filtroTabela.toLowerCase();
+            lista = lista.filter(l => 
+                l.titulo.toLowerCase().includes(f) || 
+                l.autor.toLowerCase().includes(f) ||
+                l.ano.toString().includes(f)
+            );
+        }
+        lista.sort((a, b) => {
+            if (typeof a[ordenacao] === 'string') return a[ordenacao].localeCompare(b[ordenacao]);
+            return a[ordenacao] - b[ordenacao];
+        });
+        return lista;
+    }, [dados, filtroTabela, ordenacao]);
+
+    const dadosPaginados = dadosFiltrados.slice(
+        (paginaAtual - 1) * ITENS_POR_PAGINA, 
+        paginaAtual * ITENS_POR_PAGINA
+    );
+
+    return (
+        <div className="min-h-screen bg-amber-50 text-amber-950 font-sans selection:bg-amber-200 w-full pb-10">
+            <header className="bg-amber-900 text-amber-50 p-6 shadow-lg border-b-4 border-amber-700">
+                <div className="max-w-6xl mx-auto flex items-center gap-4">
+                    <div className="text-amber-300"><Icons.Library /></div>
+                    <div>
+                        <h1 className="text-3xl font-serif font-bold tracking-wide">BIBLIOTECA ALGOSEARCH</h1>
+                        <p className="text-amber-200 text-sm opacity-80">5.000 Registros • Versão HTML Portátil</p>
+                    </div>
+                </div>
+            </header>
+
+            <main className="max-w-6xl mx-auto p-6 space-y-8">
+                <section className="bg-white p-6 rounded-xl shadow-md border border-amber-100">
+                    <h2 className="text-2xl font-serif font-bold mb-4 flex items-center gap-2">
+                        <div className="text-amber-600"><Icons.Clock /></div>
+                        Laboratório de Busca
+                    </h2>
+                    <p className="mb-6 text-gray-600 text-sm">
+                        Digite o <b>título exato</b> de um livro para comparar a performance.
+                    </p>
+
+                    <form onSubmit={executarBuscas} className="flex gap-2 mb-8">
+                        <input 
+                            type="text" 
+                            value={termoBusca}
+                            onChange={(e) => setTermoBusca(e.target.value)}
+                            placeholder="Digite o título exato (ex: A Jornada do Tempo)..."
+                            className="flex-1 p-3 border border-gray-300 rounded-lg focus:ring-2 focus:ring-amber-500 outline-none shadow-inner"
+                        />
+                        <button type="submit" className="bg-amber-700 hover:bg-amber-800 text-white px-8 py-3 rounded-lg font-bold transition flex items-center gap-2 shadow-lg">
+                            <Icons.Search /> Executar Benchmark
+                        </button>
+                    </form>
+
+                    <div className="grid grid-cols-1 md:grid-cols-3 gap-6">
+                        <StatCard icon={Icons.ListFilter} title="Busca Sequencial" complexity="O(n)" color="border-l-red-500" time={tempos.seq} result={resultados.seq} />
+                        <StatCard icon={Icons.Database} title="Indexada (B-Tree)" complexity="O(log n)" color="border-l-blue-500" time={tempos.idx} result={resultados.idx} />
+                        <StatCard icon={Icons.Hash} title="HashMap Index" complexity="O(1)" color="border-l-emerald-500" time={tempos.map} result={resultados.map} />
+                    </div>
+
+                    {tempos.seq !== null && (
+                        <div className="mt-8 p-4 bg-gray-50 rounded-lg border border-gray-200">
+                            <h3 className="text-sm font-bold text-gray-500 uppercase mb-4 flex items-center gap-2">
+                                <Icons.BarChart3 /> Comparativo (Menor é melhor)
+                            </h3>
+                            <div className="space-y-3">
+                                {[{ label: "Sequencial", val: tempos.seq, color: "bg-red-400" }, { label: "Indexada", val: tempos.idx, color: "bg-blue-400" }, { label: "HashMap", val: tempos.map, color: "bg-emerald-400" }].map((item) => (
+                                    <div key={item.label} className="flex items-center text-xs">
+                                        <span className="w-24 font-bold text-gray-600">{item.label}</span>
+                                        <div className="flex-1 bg-gray-200 rounded-full h-4 overflow-hidden">
+                                            <div className={`h-full ${item.color} transition-all duration-500`} style={{ width: `${Math.max((item.val / Math.max(tempos.seq, 0.01)) * 100, 1)}%` }}></div>
+                                        </div>
+                                        <span className="w-20 text-right font-mono text-gray-700">{item.val.toFixed(4)}ms</span>
+                                    </div>
+                                ))}
+                            </div>
+                        </div>
+                    )}
+                </section>
+
+                <section className="bg-white rounded-xl shadow-md border border-amber-100 overflow-hidden">
+                    <div className="p-6 bg-amber-50 border-b border-amber-100 flex flex-col md:flex-row justify-between items-center gap-4">
+                        <div>
+                            <h2 className="text-xl font-serif font-bold text-amber-900">Acervo Geral</h2>
+                            <p className="text-sm text-amber-700">Visualizando registros {((paginaAtual-1)*ITENS_POR_PAGINA)+1} a {Math.min(paginaAtual*ITENS_POR_PAGINA, dadosFiltrados.length)} de {dadosFiltrados.length}</p>
+                        </div>
+                        <div className="flex gap-4">
+                            <input type="text" placeholder="Filtrar tabela..." className="p-2 border border-amber-200 rounded text-sm w-64 focus:outline-none focus:border-amber-500" onChange={(e) => { setFiltroTabela(e.target.value); setPaginaAtual(1); }} />
+                            <select className="p-2 border border-amber-200 rounded text-sm bg-white cursor-pointer" onChange={(e) => setOrdenacao(e.target.value)}>
+                                <option value="titulo">Ordenar por Título</option>
+                                <option value="autor">Ordenar por Autor</option>
+                                <option value="ano">Ordenar por Ano</option>
+                            </select>
+                        </div>
+                    </div>
+                    <div className="overflow-x-auto">
+                        <table className="w-full text-left text-sm">
+                            <thead className="bg-amber-100 text-amber-900 font-serif">
+                                <tr>
+                                    <th className="p-4 border-b border-amber-200">ID</th>
+                                    <th className="p-4 border-b border-amber-200">Título</th>
+                                    <th className="p-4 border-b border-amber-200">Autor</th>
+                                    <th className="p-4 border-b border-amber-200">Categoria</th>
+                                    <th className="p-4 border-b border-amber-200">Ano</th>
+                                    <th className="p-4 border-b border-amber-200">Ação</th>
+                                </tr>
+                            </thead>
+                            <tbody className="divide-y divide-gray-100">
+                                {dadosPaginados.map((livro) => (
+                                    <tr key={livro.id} className="hover:bg-amber-50 transition-colors">
+                                        <td className="p-4 font-mono text-gray-500 text-xs">#{livro.id}</td>
+                                        <td className="p-4 font-bold text-gray-800">{livro.titulo}</td>
+                                        <td className="p-4 text-gray-600 italic">{livro.autor}</td>
+                                        <td className="p-4"><span className="px-2 py-1 bg-amber-100 text-amber-800 rounded-full text-xs font-bold border border-amber-200">{livro.categoria}</span></td>
+                                        <td className="p-4 text-gray-600">{livro.ano}</td>
+                                        <td className="p-4">
+                                            <button onClick={() => setTermoBusca(livro.titulo)} className="text-amber-700 hover:text-amber-900 hover:underline flex items-center gap-1 text-xs font-bold">
+                                                Copiar <Icons.ArrowRight />
+                                            </button>
+                                        </td>
+                                    </tr>
+                                ))}
+                            </tbody>
+                        </table>
+                    </div>
+                    <div className="p-4 bg-gray-50 border-t border-gray-200 flex justify-center gap-2">
+                        <button onClick={() => setPaginaAtual(p => Math.max(1, p - 1))} disabled={paginaAtual === 1} className="px-4 py-2 bg-white border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50 text-sm font-bold text-gray-600">Anterior</button>
+                        <span className="px-4 py-2 bg-amber-200 text-amber-900 rounded font-bold text-sm">Página {paginaAtual}</span>
+                        <button onClick={() => setPaginaAtual(p => (p * ITENS_POR_PAGINA < dadosFiltrados.length ? p + 1 : p))} disabled={paginaAtual * ITENS_POR_PAGINA >= dadosFiltrados.length} className="px-4 py-2 bg-white border border-gray-300 rounded hover:bg-gray-100 disabled:opacity-50 text-sm font-bold text-gray-600">Próxima</button>
+                    </div>
+                </section>
+            </main>
+        </div>
+    );
+}
+
+const root = ReactDOM.createRoot(document.getElementById('root'));
+root.render(<App />);
+[cite_start]// [cite: 5-97]
